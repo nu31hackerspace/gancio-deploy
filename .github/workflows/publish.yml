@@ -38,7 +38,7 @@ jobs:
       - name: Clone upstream Gancio
         env:
           DEFAULT_REPOSITORY: https://framagit.org/les/gancio.git
-          DEFAULT_REF: v1.28.2
+          DEFAULT_REF: master
           GANCIO_REPOSITORY: ${{ vars.GANCIO_REPOSITORY }}
           GANCIO_REF_FROM_VARS: ${{ vars.GANCIO_REF }}
           GANCIO_REF_FROM_INPUT: ${{ github.event.inputs.gancio_ref }}
@@ -89,11 +89,7 @@ jobs:
           IMAGE_REPOSITORY: ${{ env.REGISTRY }}/${{ steps.prep.outputs.owner_lc }}/${{ env.IMAGE_NAME }}
           GIT_COMMIT_SHA: ${{ github.sha }}
           BASEURL: ${{ secrets.BASEURL }}
-          DB_HOST: ${{ secrets.DB_HOST }}
-          DB_PORT: ${{ secrets.DB_PORT }}
-          DB_DATABASE: ${{ secrets.DB_DATABASE }}
-          DB_USERNAME: ${{ secrets.DB_USERNAME }}
-          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
           NUXT_SESSION_PASSWORD: ${{ secrets.NUXT_SESSION_PASSWORD }}
           LOG_LEVEL: ${{ secrets.LOG_LEVEL }}
         run: |
@@ -102,11 +98,7 @@ jobs:
           write_var IMAGE_REPOSITORY
           write_var GIT_COMMIT_SHA
           write_var BASEURL
-          write_var DB_HOST
-          write_var DB_PORT
-          write_var DB_DATABASE
-          write_var DB_USERNAME
-          write_var DB_PASSWORD
+          write_var DATABASE_URL
           write_var NUXT_SESSION_PASSWORD
           write_var LOG_LEVEL
 
