@@ -1,141 +1,36 @@
-# Gancio Deploy for NU31 Infra
+# Gancio Deploy
 
-This repository deploys [`gancio`](https://framagit.org/les/gancio) to the existing [`infra`](https://github.com/nu31hackerspace/infra).
+Deploys the official [Gancio](https://gancio.org) v2 image (`cisti/gancio:latest`) as a Docker Swarm stack. The database is an external managed Azure PostgreSQL instance, configured with a single connection URL.
 
-It contains:
+## Files
 
-- `docker-stack.yml`
-- GitHub Actions deployment workflow
-- minimal infra integration notes for `v1.28.2`
+- `docker-stack.yml`: Swarm stack
+- `.github/workflows/publish.yml`: deploy workflow
 
-## Files in this repository
+## Requirements
 
-- [`docker-stack.yml`](./docker-stack.yml) Swarm stack for the application
-- [`.github/workflows/publish.yml`](./.github/workflows/publish.yml) build and deployment workflow
+- Swarm host with the external network `infra_reverse-proxy` and a reverse proxy (Caddy) routing to `gancio_app:13120`:
 
-## Infra dependencies
+  ```caddyfile
+  events.nu31.space {
+      reverse_proxy * gancio_app:13120
+  }
+  ```
+- An empty database on Azure PostgreSQL (fresh instance, no data migration), with the Swarm host allowed through the server firewall.
 
-Before deploying, [`infra`](https://github.com/nu31hackerspace/infra) must already be running.
+## GitHub configuration
 
-Required external networks:
+Secrets:
 
-- `infra_reverse-proxy`
-- `infra_postgres-net`
+- `ROOT_SSH_PRIVATE_KEY`: SSH key for the Swarm host
+- `DATABASE_URL`: e.g. `postgres://user:password@<server>.postgres.database.azure.com:5432/gancio?sslmode=require`
+- `NUXT_SESSION_PASSWORD`: random string of 32+ characters
 
-Required services:
+Variables:
 
-- `caddy`
-- `postgres-1`
+- `HOST`, `USERNAME`: SSH target
+- `BASE_URL`: e.g. `https://events.nu31.space`
 
-## How to deploy Gancio on infra
+## Deploy
 
-### 1. Deploy infra
-
-`infra` must already be deployed.
-
-### 2. Create a PostgreSQL database and user
-
-Create a dedicated PostgreSQL user and database:
-
-```sql
-CREATE USER gancio WITH PASSWORD 'change-me';
-CREATE DATABASE gancio OWNER gancio;
-GRANT ALL PRIVILEGES ON DATABASE gancio TO gancio;
-```
-
-Expected deployment parameters:
-
-- `DB_HOST=infra-postgres-1`
-- `DB_PORT=5432`
-- `DB_DATABASE=gancio`
-- `DB_USERNAME=gancio`
-- `DB_PASSWORD=<your-password>`
-
-### 3. Choose a domain
-
-This setup uses `events.nu31.space`.
-
-DNS must point to the server running `infra`.
-
-### 4. Add a Caddy route
-
-Add this block to `infra/caddy/CaddyFile`:
-
-```caddyfile
-events.nu31.space {
-    reverse_proxy * gancio_app:13120
-}
-```
-
-Then redeploy `infra`.
-
-### 5. Create a GitHub repository for deployment
-
-Push this directory into a separate GitHub repository, for example `nu31hackerspace/gancio-deploy`.
-
-### 6. Configure GitHub Secrets
-
-Required secrets:
-
-- `HOST`
-- `USERNAME`
-- `ROOT_SSH_PRIVATE_KEY`
-- `DB_HOST`
-- `DB_PORT`
-- `DB_DATABASE`
-- `DB_USERNAME`
-- `DB_PASSWORD`
-
-Optional:
-
-- `LOG_LEVEL`
-
-Example:
-
-- `HOST=65.109.28.227`
-- `USERNAME=root`
-- `DB_HOST=infra-postgres-1`
-- `DB_PORT=5432`
-- `LOG_LEVEL=info`
-
-### 7. Configure GitHub Variables
-
-Optional:
-
-- `GANCIO_REPOSITORY`
-- `GANCIO_REF`
-
-By default the workflow uses:
-
-- repository: `https://framagit.org/les/gancio.git`
-- ref: `v1.28.2`
-
-If you want to pin a specific version, you can set:
-
-- `GANCIO_REF=v1.28.2`
-- or a commit SHA
-
-### 8. Run the deployment
-
-Push to `main` or run the `Build and deploy Gancio` workflow manually.
-
-### 9. Verify the result
-
-Checks:
-
-- GitHub Actions status
-- `docker service ls`
-- `docker service ps gancio_app`
-- `gancio` logs
-- `https://events.nu31.space`
-- initial setup page `/setup/0`
-
-## Important notes
-
-- this deployment targets `gancio v1.28.2`
-- `v1.28.2` uses web setup and writes `config.json` into persistent storage
-- app state is stored in the `gancio-data` Docker volume
-- after the first deploy, open `https://events.nu31.space` and complete the web setup
-- after setup, `gancio` exits once on purpose and must be restarted by Swarm
-- `config.json`, uploads, logs, and `user_locale` are stored inside `/home/node/data`
-
+Push to `main` or run the workflow manually, then complete the first-run setup in the browser. Uploads are kept in the `gancio-data` volume. To pin a version, change the image tag in `docker-stack.yml`.
