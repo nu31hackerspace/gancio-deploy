@@ -1,11 +1,11 @@
 # Gancio Deploy
 
-Builds the latest [Gancio](https://framagit.org/les/gancio) (v2, upstream `master`) and deploys it as a Docker Swarm stack. The database is an external managed Azure PostgreSQL instance, configured with a single connection URL.
+Deploys the official [Gancio](https://gancio.org) v2 image (`cisti/gancio:latest`) as a Docker Swarm stack. The database is an external managed Azure PostgreSQL instance, configured with a single connection URL.
 
 ## Files
 
 - `docker-stack.yml`: Swarm stack
-- `.github/workflows/publish.yml`: build, push and deploy
+- `.github/workflows/publish.yml`: deploy workflow
 
 ## Requirements
 
@@ -22,14 +22,13 @@ Builds the latest [Gancio](https://framagit.org/les/gancio) (v2, upstream `maste
 
 Secrets:
 
-- `HOST`, `USERNAME`, `ROOT_SSH_PRIVATE_KEY`: SSH access to the Swarm host (`HOST` and `USERNAME` are read as repository variables by the workflow)
+- `ROOT_SSH_PRIVATE_KEY`: SSH key for the Swarm host
 - `DATABASE_URL`: e.g. `postgres://user:password@<server>.postgres.database.azure.com:5432/gancio?sslmode=require`
 - `BASEURL`: e.g. `https://events.nu31.space`
 - `NUXT_SESSION_PASSWORD`: random string of 32+ characters
-- `LOG_LEVEL` (optional)
 
-Variables (optional): `GANCIO_REPOSITORY`, `GANCIO_REF` (default `master`; set a tag to pin).
+Variables: `HOST`, `USERNAME` (SSH target).
 
 ## Deploy
 
-Push to `main`, or run the workflow manually (optionally with a `gancio_ref` input). Then open the site and complete the first-run setup. Uploads are kept in the `gancio-data` volume.
+Push to `main` or run the workflow manually, then complete the first-run setup in the browser. Uploads are kept in the `gancio-data` volume. To pin a version, change the image tag in `docker-stack.yml`.

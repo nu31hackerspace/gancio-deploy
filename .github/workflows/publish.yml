@@ -1,113 +1,33 @@
-name: Build and deploy Gancio
+name: Deploy Gancio
 
 on:
   push:
     branches:
       - "main"
   workflow_dispatch:
-    inputs:
-      gancio_ref:
-        description: "Upstream ref/tag/branch to build"
-        required: false
-        default: ""
-
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: gancio
-  STACK_NAME: gancio
-  HOST: ${{ vars.HOST }}
-  USERNAME: ${{ vars.USERNAME }}
 
 jobs:
-  build-and-push-image:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-
-    steps:
-      - name: Checkout deploy repository
-        uses: actions/checkout@v4
-
-      - name: Prepare image coordinates
-        id: prep
-        run: |
-          OWNER_LC="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
-          echo "owner_lc=$OWNER_LC" >> "$GITHUB_OUTPUT"
-
-      - name: Clone upstream Gancio
-        env:
-          DEFAULT_REPOSITORY: https://framagit.org/les/gancio.git
-          DEFAULT_REF: master
-          GANCIO_REPOSITORY: ${{ vars.GANCIO_REPOSITORY }}
-          GANCIO_REF_FROM_VARS: ${{ vars.GANCIO_REF }}
-          GANCIO_REF_FROM_INPUT: ${{ github.event.inputs.gancio_ref }}
-        run: |
-          REPO="${GANCIO_REPOSITORY:-$DEFAULT_REPOSITORY}"
-          REF="${GANCIO_REF_FROM_INPUT:-${GANCIO_REF_FROM_VARS:-$DEFAULT_REF}}"
-          git init ./src
-          git -C ./src remote add origin "$REPO"
-          git -C ./src fetch --depth 1 origin "$REF"
-          git -C ./src checkout FETCH_HEAD
-          echo "Using upstream repository: $REPO"
-          echo "Using upstream ref: $REF"
-
-      - name: Log in to the Container registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./src
-          file: ./src/Dockerfile
-          push: true
-          tags: |
-            ${{ env.REGISTRY }}/${{ steps.prep.outputs.owner_lc }}/${{ env.IMAGE_NAME }}:latest
-            ${{ env.REGISTRY }}/${{ steps.prep.outputs.owner_lc }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
-
   deploy:
     runs-on: ubuntu-latest
-    needs:
-      - build-and-push-image
-
     steps:
-      - name: Checkout deploy repository
-        uses: actions/checkout@v4
-
-      - name: Prepare image coordinates
-        id: prep
-        run: |
-          OWNER_LC="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
-          echo "owner_lc=$OWNER_LC" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
 
       - name: Create env file
         env:
-          IMAGE_REPOSITORY: ${{ env.REGISTRY }}/${{ steps.prep.outputs.owner_lc }}/${{ env.IMAGE_NAME }}
-          GIT_COMMIT_SHA: ${{ github.sha }}
-          BASEURL: ${{ secrets.BASEURL }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BASEURL: ${{ secrets.BASEURL }}
           NUXT_SESSION_PASSWORD: ${{ secrets.NUXT_SESSION_PASSWORD }}
-          LOG_LEVEL: ${{ secrets.LOG_LEVEL }}
         run: |
-          write_var() { printf "%s='%s'\n" "$1" "$(printenv "$1")" >> ./envfile; }
-          > ./envfile
-          write_var IMAGE_REPOSITORY
-          write_var GIT_COMMIT_SHA
-          write_var BASEURL
-          write_var DATABASE_URL
-          write_var NUXT_SESSION_PASSWORD
-          write_var LOG_LEVEL
+          for v in DATABASE_URL BASEURL NUXT_SESSION_PASSWORD; do
+            printf "%s='%s'\n" "$v" "$(printenv "$v")"
+          done > ./envfile
 
       - name: Docker Stack Deploy
         uses: cssnr/stack-deploy-action@v1
         with:
-          name: ${{ env.STACK_NAME }}
+          name: gancio
           file: docker-stack.yml
-          host: ${{ env.HOST }}
-          user: ${{ env.USERNAME }}
+          host: ${{ vars.HOST }}
+          user: ${{ vars.USERNAME }}
           ssh_key: ${{ secrets.ROOT_SSH_PRIVATE_KEY }}
           env_file: ./envfile

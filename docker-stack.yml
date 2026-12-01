@@ -2,17 +2,14 @@ version: "3.8"
 
 services:
   app:
-    image: ${IMAGE_REPOSITORY}:${GIT_COMMIT_SHA}
+    image: cisti/gancio:latest
     environment:
-      - NODE_ENV=production
-      - GANCIO_DATA=/home/node/data
       - GANCIO_HOST=0.0.0.0
       - GANCIO_PORT=13120
-      - GANCIO_BASEURL=${BASEURL}
       - GANCIO_DB_DIALECT=postgres
       - GANCIO_DB_URL=${DATABASE_URL}
+      - GANCIO_BASEURL=${BASEURL}
       - NUXT_SESSION_PASSWORD=${NUXT_SESSION_PASSWORD}
-      - LOG_LEVEL=${LOG_LEVEL:-info}
     volumes:
       - gancio-data:/home/node/data
     networks:
