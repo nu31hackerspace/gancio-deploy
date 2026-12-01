@@ -4,14 +4,18 @@ services:
   app:
     image: cisti/gancio:2.0.0-beta.12
     environment:
-      - GANCIO_HOST=0.0.0.0
-      - GANCIO_PORT=13120
-      - GANCIO_DB_DIALECT=postgres
-      - GANCIO_DB_URL=${DATABASE_URL}
-      - GANCIO_BASEURL=${BASE_URL}
+      - BASEURL=${BASE_URL}
       - NUXT_SESSION_PASSWORD=${NUXT_SESSION_PASSWORD}
+      - DB_DIALECT=postgres
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=5432
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - UPLOAD_PATH=/app/data/uploads
+      - LOG_PATH=/app/data/logs
     volumes:
-      - gancio-data:/home/node/data
+      - gancio-data:/app/data
     networks:
       - infra_reverse-proxy
     deploy:

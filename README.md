@@ -1,6 +1,6 @@
 # Gancio Deploy
 
-Deploys the official [Gancio](https://gancio.org) v2 beta image (`cisti/gancio:2.0.0-beta.12`) as a Docker Swarm stack. The database is an external managed Azure PostgreSQL instance, configured with a single connection URL.
+Deploys the official [Gancio](https://gancio.org) v2 beta image (`cisti/gancio:2.0.0-beta.12`) as a Docker Swarm stack. The database is an external managed Azure PostgreSQL instance, configured with `DB_*` settings.
 
 ## Files
 
@@ -23,14 +23,16 @@ Deploys the official [Gancio](https://gancio.org) v2 beta image (`cisti/gancio:2
 Secrets:
 
 - `ROOT_SSH_PRIVATE_KEY`: SSH key for the Swarm host
-- `DATABASE_URL`: e.g. `postgres://user:password@<server>.postgres.database.azure.com:5432/gancio?sslmode=require`
-- `NUXT_SESSION_PASSWORD`: random string of 32+ characters
+- `DB_PASSWORD`: database password
+- `NUXT_SESSION_PASSWORD`: random string (`openssl rand -base64 32`)
 
 Variables:
 
 - `HOST`, `USERNAME`: SSH target
 - `BASE_URL`: e.g. `https://events.nu31.space`
+- `DB_HOST`: e.g. `<server>.postgres.database.azure.com`
+- `DB_DATABASE`, `DB_USERNAME`: database name and user
 
 ## Deploy
 
-Push to `main` or run the workflow manually, then complete the first-run setup in the browser. Uploads are kept in the `gancio-data` volume. To pin a version, change the image tag in `docker-stack.yml`.
+Push to `main` or run the workflow manually, then complete the first-run setup in the browser. Data, uploads and logs are kept in the `gancio-data` volume (`/app/data`). To pin a version, change the image tag in `docker-stack.yml`.

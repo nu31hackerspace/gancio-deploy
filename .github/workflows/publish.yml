@@ -14,11 +14,14 @@ jobs:
 
       - name: Create env file
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
           BASE_URL: ${{ vars.BASE_URL }}
+          DB_HOST: ${{ vars.DB_HOST }}
+          DB_DATABASE: ${{ vars.DB_DATABASE }}
+          DB_USERNAME: ${{ vars.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           NUXT_SESSION_PASSWORD: ${{ secrets.NUXT_SESSION_PASSWORD }}
         run: |
-          for v in DATABASE_URL BASE_URL NUXT_SESSION_PASSWORD; do
+          for v in BASE_URL DB_HOST DB_DATABASE DB_USERNAME DB_PASSWORD NUXT_SESSION_PASSWORD; do
             printf "%s='%s'\n" "$v" "$(printenv "$v")"
           done > ./envfile
 
