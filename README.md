@@ -1,6 +1,6 @@
 # Gancio Deploy
 
-Deploys the official [Gancio](https://gancio.org) v2 image (`cisti/gancio:latest`) as a Docker Swarm stack. The database is an external managed Azure PostgreSQL instance, configured with a single connection URL.
+Deploys the official [Gancio](https://gancio.org) v2 beta image (`cisti/gancio:2.0.0-beta.12`) as a Docker Swarm stack. The database is an external managed Azure PostgreSQL instance, configured with a single connection URL.
 
 ## Files
 

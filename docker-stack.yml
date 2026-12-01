@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   app:
-    image: cisti/gancio:latest
+    image: cisti/gancio:2.0.0-beta.12
     environment:
       - GANCIO_HOST=0.0.0.0
       - GANCIO_PORT=13120
