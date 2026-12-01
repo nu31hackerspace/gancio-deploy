@@ -24,10 +24,12 @@ Secrets:
 
 - `ROOT_SSH_PRIVATE_KEY`: SSH key for the Swarm host
 - `DATABASE_URL`: e.g. `postgres://user:password@<server>.postgres.database.azure.com:5432/gancio?sslmode=require`
-- `BASEURL`: e.g. `https://events.nu31.space`
 - `NUXT_SESSION_PASSWORD`: random string of 32+ characters
 
-Variables: `HOST`, `USERNAME` (SSH target).
+Variables:
+
+- `HOST`, `USERNAME`: SSH target
+- `BASE_URL`: e.g. `https://events.nu31.space`
 
 ## Deploy
 

@@ -15,10 +15,10 @@ jobs:
       - name: Create env file
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          BASEURL: ${{ secrets.BASEURL }}
+          BASE_URL: ${{ vars.BASE_URL }}
           NUXT_SESSION_PASSWORD: ${{ secrets.NUXT_SESSION_PASSWORD }}
         run: |
-          for v in DATABASE_URL BASEURL NUXT_SESSION_PASSWORD; do
+          for v in DATABASE_URL BASE_URL NUXT_SESSION_PASSWORD; do
             printf "%s='%s'\n" "$v" "$(printenv "$v")"
           done > ./envfile
 
